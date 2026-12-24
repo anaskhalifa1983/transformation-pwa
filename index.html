@@ -505,53 +505,43 @@
     }
     function vibrate(ms) { if(navigator.vibrate) navigator.vibrate(ms); }
 
-    function getWeekNumber(d) {
-        d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
-        const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
-        return Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+    // --- RESET LOGIC ---
+    // Första dagen (YYYY-MM-DD) i den period som datumet tillhör.
+    function getPeriodStart(period, dateStr) {
+        const d = new Date(dateStr + 'T00:00:00Z');
+        if (period === 'month') return dateStr.slice(0, 8) + '01';
+        d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Måndag
+        if (period === 'biweek') {
+            // Räknas från en fast måndag, så att årsskiften aldrig ger tre veckor
+            const weeks = Math.round((d - Date.UTC(2026, 11, 21)) / (7 * 86400000));
+            if (weeks % 2 !== 0) d.setUTCDate(d.getUTCDate() - 7);
+        }
+        return d.toISOString().split('T')[0];
     }
 
-    // --- RESET LOGIC ---
+    // Historiken är facit: summera det som loggats i nuvarande period.
+    function recalcPeriodProgress() {
+        const today = getTodayStr();
+        projects.filter(p => p.period !== 'day').forEach(p => {
+            const start = getPeriodStart(p.period, today);
+            periodProgress[p.id] = Object.keys(history)
+                .filter(ds => ds >= start && ds <= today)
+                .reduce((sum, ds) => sum + (history[ds][p.id] || 0), 0);
+        });
+    }
+
+    // Returnerar true om en ny vecka, tvåveckorsperiod eller månad har börjat.
     function checkPeriodResets() {
-        const today = new Date();
-        const dateStr = today.toDateString();
-        const lastCheck = localStorage.getItem('khalifa_v14_resetCheck');
-        
-        if (lastCheck === dateStr) return; // Redan kollat idag
+        const today = getTodayStr();
+        const key = ['week', 'biweek', 'month'].map(x => getPeriodStart(x, today)).join('|');
+        const lastKey = localStorage.getItem('khalifa_v14_periodKey');
+        if (lastKey === key) return false;
 
-        const dayOfWeek = today.getDay(); // 1 = Monday
-        const dayOfMonth = today.getDate(); // 1 = 1st
-        const weekNum = getWeekNumber(today);
-
-        let didReset = false;
-
-        // Reset Weekly (Monday)
-        if (dayOfWeek === 1) {
-            projects.filter(p => p.period === 'week').forEach(p => periodProgress[p.id] = 0);
-            // Prio 0 (Video) är också week
-            projects.filter(p => p.prio === 0).forEach(p => periodProgress[p.id] = 0);
-            didReset = true;
-        }
-
-        // Reset Biweekly (Monday even weeks)
-        if (dayOfWeek === 1 && weekNum % 2 === 0) {
-            projects.filter(p => p.period === 'biweek').forEach(p => periodProgress[p.id] = 0);
-            didReset = true;
-        }
-
-        // Reset Monthly (1st)
-        if (dayOfMonth === 1) {
-            projects.filter(p => p.period === 'month').forEach(p => periodProgress[p.id] = 0);
-            didReset = true;
-        }
-
-        if (didReset) {
-            saveState();
-            showToast("🔄 Periodiska mål nollställda", false);
-        }
-        
-        localStorage.setItem('khalifa_v14_resetCheck', dateStr);
+        recalcPeriodProgress();
+        saveState();
+        localStorage.setItem('khalifa_v14_periodKey', key);
+        if (lastKey) showToast("🔄 Ny period: målen är uppdaterade", false);
+        return true;
     }
 
     // --- STREAK OPTIMIZATION ---
@@ -871,10 +861,7 @@
         if(history[act.date][act.id] < 0) history[act.date][act.id] = 0;
 
         // Reverse Period Progress
-        if(p.period !== 'day' && periodProgress[act.id]) {
-            periodProgress[act.id] -= act.mins;
-            if(periodProgress[act.id] < 0) periodProgress[act.id] = 0;
-        }
+        recalcPeriodProgress();
 
         saveState();
         document.getElementById('toast').classList.remove('show');
@@ -946,6 +933,7 @@
                 if(el) el.innerText = txt;
             }
         });
+        if (checkPeriodResets()) render(); // Ny period medan appen är öppen
         renderBudgets(); // Update bars live
     }, 1000);
 
@@ -1068,7 +1056,7 @@
     }
     function importData(inp) {
         const r = new FileReader();
-        r.onload = e => { const d = JSON.parse(e.target.result); if(d.history) history=d.history; if(d.sessions) sessions=d.sessions; if(d.periodProgress) periodProgress=d.periodProgress; if(d.lastDone) lastDone=d.lastDone; saveState(); alert("Klart!"); render(); };
+        r.onload = e => { const d = JSON.parse(e.target.result); if(d.history) history=d.history; if(d.sessions) sessions=d.sessions; if(d.periodProgress) periodProgress=d.periodProgress; if(d.lastDone) lastDone=d.lastDone; recalcPeriodProgress(); saveState(); alert("Klart!"); render(); };
         r.readAsText(inp.files[0]);
     }
     
@@ -1079,6 +1067,14 @@
         document.getElementById('toast-undo-btn').style.display = allowUndo ? 'block' : 'none';
         t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),4000); 
     }
+
+    // Appen kan ligga öppen i bakgrunden i flera dagar
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        checkPeriodResets();
+        cachedStreaks = {};
+        render();
+    });
 
     // INIT
     checkPeriodResets();
