@@ -1,1084 +1,624 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#050505">
-    <title>Khalifa Commander V14 (Fix)</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commander</title>
+<meta name="description" content="Tidtagning och fokus för dina projekt. Sparas bara på din enhet.">
+<meta name="theme-color" content="#0e1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Commander">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0e1013; --surface: #17191d; --raised: #22252b; --line: #2c3037;
+    --text: #f3f1ec; --muted: #a2a5ac; --paper: #f3f1ec; --ink: #15171a;
+    --z0: #199e70; --z1: #e5484d; --z2: #c98500; --z3: #3987e5; --z4: #9b6cf0;
+    --pad: 18px; --nav: 64px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 calc(var(--nav) + 24px + env(safe-area-inset-bottom));
+}
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.solid { fill: currentColor; }
+h1, h2, h3, p { margin: 0; }
+main { max-width: 600px; margin: 0 auto; padding: 0 var(--pad); }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.z0 { --z: var(--z0); } .z1 { --z: var(--z1); } .z2 { --z: var(--z2); } .z3 { --z: var(--z3); } .z4 { --z: var(--z4); }
 
-    <style>
-        :root {
-            --bg: #050505;
-            --card-bg: #141414;
-            --text: #fff;
-            --muted: #888;
-            
-            /* EXTREME GRADIENTS */
-            --p1-grad: linear-gradient(135deg, #ff2c2c, #ff6b30);
-            --p2-grad: linear-gradient(135deg, #ff8800, #ffbb00);
-            --p3-grad: linear-gradient(135deg, #007aff, #00d4ff);
-            --p46-grad: linear-gradient(135deg, #7b1fa2, #e040fb);
-            --p0-grad: linear-gradient(135deg, #444, #666);
-            
-            --gold: #ffd700;
-            --nav-height: 80px;
-        }
+/* Topp */
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 60px; }
+.top h1 { font-size: 1rem; font-weight: 600; }
+.top h1::first-letter { text-transform: uppercase; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.top .icon-btn { margin-right: -10px; color: var(--muted); }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+/* Dagens tid */
+.day-total { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.day-total strong { font-size: 2.7rem; line-height: 1.1; font-weight: 750; letter-spacing: -.03em; }
+.day-bar { display: flex; gap: 2px; height: 12px; margin: 12px 0 8px; background: var(--raised); border-radius: 6px; overflow: hidden; }
+.day-bar span { background: var(--z); min-width: 2px; }
+.day-info { display: flex; justify-content: space-between; font-size: .875rem; color: var(--muted); }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0; padding: 0;
-            padding-top: 140px; 
-            padding-bottom: 100px;
-            overscroll-behavior-y: none;
-        }
+/* Fokuskort */
+.focus { margin: 22px 0 30px; padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.focus .kicker { font-size: .875rem; color: var(--muted); }
+.focus h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.015em; margin: 4px 0 16px; overflow-wrap: anywhere; }
+.focus.live { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.focus.live .kicker { color: #565960; }
+.focus.live h2 { margin-bottom: 2px; }
+.clock { font-size: 3.4rem; line-height: 1.1; font-weight: 750; letter-spacing: -.03em; margin-bottom: 16px; }
+.row { display: flex; gap: 10px; }
+.btn { min-height: 50px; padding: 0 18px; border-radius: 14px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--raised); flex: 1; }
+.btn.primary { background: var(--paper); color: var(--ink); }
+.live .btn { background: #dedbd3; color: var(--ink); }
+.live .btn.primary { background: var(--ink); color: var(--paper); }
+.btn.danger { color: #ff8f8f; }
+.btn:active, .task:active { opacity: .75; }
+.link { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
-        /* --- HEADER --- */
-        .fixed-header {
-            position: fixed; top: 0; left: 0; right: 0;
-            background: rgba(5,5,5,0.96); backdrop-filter: blur(10px);
-            z-index: 100; border-bottom: 1px solid #222;
-        }
-        
-        .top-deck {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 20px; height: 90px;
-        }
+/* Projektlista */
+.group { margin-bottom: 26px; }
+.group-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; width: 100%; text-align: left; }
+.group-head h2 { font-size: 1.05rem; font-weight: 650; display: flex; align-items: center; gap: 9px; }
+.group-head h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--z); }
+.group-head .muted { font-size: .875rem; }
+button.group-head { min-height: 44px; }
+.list { background: var(--surface); border-radius: 18px; overflow: hidden; }
+.task { display: flex; align-items: center; padding-right: 10px; border-top: 1px solid var(--line); }
+.task:first-child { border-top: 0; }
+.task-open { flex: 1; min-width: 0; min-height: 68px; padding: 11px 6px 11px 14px; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: center; text-align: left; }
+.emoji { font-size: 1.35rem; line-height: 1; text-align: center; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.meta { font-size: .875rem; color: var(--muted); }
+.track { height: 4px; border-radius: 2px; background: var(--raised); margin-top: 7px; overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: 2px; background: var(--z); }
+.play { background: var(--raised); }
+.running .play { background: var(--paper); color: var(--ink); }
+.finished .name { color: var(--muted); }
+.finished .play { background: none; color: var(--muted); }
 
-        .clock-area h1 { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -1px; }
-        .clock-area p { margin: 0; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
+/* Statistik */
+.seg { display: flex; background: var(--surface); border-radius: 13px; padding: 4px; gap: 4px; }
+.seg button { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0; }
+.facts strong { display: block; font-size: 1.25rem; letter-spacing: -.02em; }
+.facts span { font-size: .875rem; color: var(--muted); }
+.panel { background: var(--surface); border-radius: 18px; padding: 16px; margin-bottom: 24px; }
+.readout { min-height: 24px; font-size: .9375rem; margin-bottom: 10px; }
+.chart { display: flex; height: 170px; border-bottom: 1px solid var(--line); }
+.bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.stack { width: 72%; max-width: 24px; display: flex; flex-direction: column-reverse; gap: 2px; border-radius: 4px 4px 0 0; overflow: hidden; }
+.stack span { background: var(--z); min-height: 2px; }
+.chart.has-pick .bar:not([aria-pressed=true]) .stack { opacity: .4; }
+.axis { display: flex; font-size: .8125rem; color: var(--muted); margin-top: 6px; }
+.axis span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: .875rem; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 7px; }
+.legend span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--z); }
+.rank { margin: 14px 0 0; }
+.rank div { display: flex; justify-content: space-between; gap: 12px; font-size: .9375rem; }
+.section-title { font-size: 1.05rem; font-weight: 650; }
+.empty { text-align: center; padding: 34px 10px; color: var(--muted); }
+.page-title { font-size: 1.7rem; letter-spacing: -.02em; margin: 6px 0 18px; }
 
-        .header-right { display: flex; align-items: center; gap: 15px; }
+/* Navigering */
+nav { position: fixed; inset: auto 0 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+nav div { max-width: 600px; margin: 0 auto; display: flex; }
+nav button { flex: 1; height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+nav button[aria-current=page] { color: var(--text); }
 
-        /* RINGS */
-        .rings-wrapper { display: flex; gap: 10px; }
-        .ring-box { position: relative; width: 50px; height: 50px; }
-        .ring-svg { transform: rotate(-90deg); width: 50px; height: 50px; }
-        .ring-bg { fill: none; stroke: #222; stroke-width: 4; }
-        .ring-val { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 126; stroke-dashoffset: 126; transition: stroke-dashoffset 1s, stroke 0.5s; }
-        .ring-icon { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:0.9rem; }
+/* Paneler */
+dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); color: var(--text); border-radius: 24px 24px 0 0; }
+dialog::backdrop { background: rgba(0,0,0,.65); }
+dialog[open] { animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet { padding: 14px var(--pad) calc(22px + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.sheet-head h2 { font-size: 1.3rem; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.sheet-head .icon-btn { background: var(--raised); }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.quick .btn { padding: 0 4px; }
+.stackv { display: grid; gap: 10px; margin-top: 16px; }
+.stackv .btn { width: 100%; }
+.sheet .seg { background: var(--bg); }
+.field { display: block; margin-top: 14px; }
+.field > span { display: block; font-size: .875rem; color: var(--muted); margin-bottom: 6px; }
+.field input, .field select { width: 100%; min-height: 50px; padding: 0 14px; border-radius: 13px; border: 1px solid #5d636e; background: var(--bg); font-size: 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair.icon { grid-template-columns: 84px 1fr; }
+.pair.icon .field:first-child input { text-align: center; font-size: 1.3rem; }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--paper); }
+.note { font-size: .875rem; color: var(--muted); margin-top: 10px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 
-        /* HAMBURGER */
-        .menu-btn { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 5px; }
-
-        /* FILTER BAR */
-        .filter-bar {
-            display: flex; gap: 10px; padding: 0 20px 15px 20px;
-            overflow-x: auto;
-        }
-        .filter-pill {
-            background: #1a1a1a; border: 1px solid #333; color: #888;
-            padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
-            white-space: nowrap; transition: all 0.2s;
-        }
-        .filter-pill.active { background: #fff; color: #000; }
-
-        /* --- DASHBOARD SUMMARY CARD --- */
-        .summary-card {
-            background: linear-gradient(180deg, #181818, #0a0a0a);
-            margin: 20px 20px 20px 20px; padding: 15px; border-radius: 16px; border: 1px solid #2a2a2a;
-            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; text-align: center;
-        }
-        .sum-val { font-size: 1.2rem; font-weight: 800; display: block; color: #fff; }
-        .sum-label { font-size: 0.6rem; color: #666; text-transform: uppercase; font-weight: 700; }
-        .sum-sep { width: 1px; background: #222; height: 30px; margin: auto; }
-
-        /* --- BUDGET OVERVIEW --- */
-        .budget-overview { margin: 0 20px 20px 20px; padding: 15px; background: #0a0a0a; border-radius: 12px; border: 1px solid #222; }
-        .budget-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .budget-label { width: 100px; font-size: 0.7rem; color: #888; font-weight: 700; text-transform: uppercase; }
-        .budget-bar-bg { flex-grow: 1; height: 8px; background: #222; border-radius: 4px; overflow: hidden; }
-        .budget-bar-fill { height: 100%; transition: width 0.5s; }
-        .budget-text { font-family: monospace; font-size: 0.7rem; color: #aaa; width: 55px; text-align: right; }
-
-        /* --- TASK CARDS --- */
-        .zone-header {
-            margin: 30px 20px 10px 20px; 
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding-bottom: 5px; border-bottom: 1px solid #222;
-        }
-        .zone-title { font-size: 0.8rem; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; }
-        .zone-stats { font-size: 0.75rem; font-family: monospace; color: #666; }
-
-        .task-card {
-            background: var(--card-bg); margin: 0 20px 15px 20px; padding: 18px;
-            border-radius: 16px; border: 1px solid #222;
-            position: relative; overflow: hidden; transition: transform 0.1s;
-        }
-        .task-card:active { transform: scale(0.98); }
-        .task-card.disabled { opacity: 0.3; pointer-events: none; }
-
-        /* THE CHARGING ANIMATION */
-        .task-card.pressing { transform: scale(0.95); transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-
-        /* GRADIENT BORDERS */
-        .prio-0 { border-left: 4px solid #aaa; }
-        .prio-1 { border-left: 4px solid #ff2c2c; }
-        .prio-2 { border-left: 4px solid #ff8800; }
-        .prio-3 { border-left: 4px solid #007aff; }
-        .prio-low { border-left: 4px solid #7b1fa2; opacity: 0.9; }
-
-        /* STATES */
-        .recording { background: #1a0a0a; border-color: #ff3b30; box-shadow: 0 0 20px rgba(255,59,48,0.1); }
-        .paused { background: #1a1505; border-color: #ffb74d; animation: pulseYellow 3s infinite; }
-        .done .task-title { color: var(--gold); }
-        
-        @keyframes pulseYellow { 0% { border-color: #ffb74d; } 50% { border-color: #554010; } 100% { border-color: #ffb74d; } }
-
-        /* CARD CONTENT */
-        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .task-title { font-size: 1rem; font-weight: 700; display: block; margin-bottom: 3px; }
-        .task-meta { font-size: 0.75rem; color: #666; display: flex; flex-direction: column; gap: 2px; }
-        .task-meta-row { display:flex; gap: 10px; align-items: center; }
-        
-        /* CONTROLS */
-        .control-group { display: flex; align-items: center; gap: 8px; }
-        
-        .badge-container { display: flex; flex-direction: column; align-items: flex-end; }
-        .timer-badge { 
-            font-family: monospace; font-size: 0.85rem; color: #555; background: #000; 
-            padding: 6px 10px; border-radius: 6px; min-width: 65px; text-align: center; 
-        }
-        .pending-text { font-size: 0.65rem; color: #ffb74d; margin-top: 2px; font-weight: bold; }
-
-        .recording .timer-badge { color: #fff; background: #d32f2f; }
-        .paused .timer-badge { color: #000; background: #ffb74d; }
-
-        .btn-main {
-            width: 50px; height: 50px; border-radius: 50%; border: none;
-            background: #252525; color: #fff; font-size: 1.2rem;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: all 0.2s;
-        }
-        .btn-stop {
-            width: 35px; height: 35px; border-radius: 50%; border: none;
-            background: #222; color: #ff2c2c; font-size: 0.9rem;
-            display: none; align-items: center; justify-content: center;
-        }
-        
-        .btn-add {
-            width: 32px; height: 32px; border-radius: 50%;
-            background: #333; color: #aaa; border: none;
-            font-size: 0.85rem;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; margin-right: 5px;
-        }
-        .btn-add:active { transform: scale(0.9); background: #444; }
-
-        .btn-fullday { 
-            width: 100%; padding: 8px; margin-top: 12px; background: #222; 
-            border: 1px solid #444; color: #888; border-radius: 8px; font-size: 0.75rem; 
-        }
-
-        /* DYNAMIC COLORS */
-        .prio-0 .recording .btn-main { background: var(--p0-grad); }
-        .prio-1 .recording .btn-main { background: var(--p1-grad); }
-        .prio-2 .recording .btn-main { background: var(--p2-grad); }
-        .prio-3 .recording .btn-main { background: var(--p3-grad); }
-        .prio-low .recording .btn-main { background: var(--p46-grad); }
-        
-        .paused .btn-main { background: #ffb74d !important; color: #000; }
-
-        .recording .btn-stop, .paused .btn-stop { display: flex; }
-
-        /* Progress Bar */
-        .card-progress-bg { height: 4px; background: #222; border-radius: 2px; overflow: hidden; margin-top: 10px; }
-        .card-progress-fill { height: 100%; background: #444; width: 0%; transition: width 0.5s; max-width: 200%; }
-        
-        .prio-0 .card-progress-fill { background: var(--p0-grad); }
-        .prio-1 .card-progress-fill { background: var(--p1-grad); }
-        .prio-2 .card-progress-fill { background: var(--p2-grad); }
-        .prio-3 .card-progress-fill { background: var(--p3-grad); }
-        .prio-low .card-progress-fill { background: var(--p46-grad); }
-        
-        /* Over 100% */
-        .over-target .card-progress-fill { background: var(--gold) !important; }
-
-        /* --- STATS VIEW --- */
-        .view-section { display: none; padding: 0 20px 20px 20px; }
-        .view-section.active { display: block; animation: fadeIn 0.3s; }
-        
-        .chart-container { display: flex; justify-content: space-between; align-items: flex-end; height: 150px; margin: 20px 0; border-bottom: 1px solid #333; padding-bottom: 5px; }
-        .chart-col { display: flex; flex-direction: column; align-items: center; width: 12%; }
-        .chart-bar { width: 100%; background: #333; border-radius: 4px 4px 0 0; transition: height 0.5s; min-height: 2px; }
-        .chart-day { font-size: 0.6rem; color: #666; margin-top: 5px; }
-
-        .dist-bar { display: flex; align-items: center; margin-bottom: 15px; }
-        .dist-label { width: 80px; font-size: 0.75rem; color: #aaa; font-weight: bold; }
-        .dist-track { flex-grow: 1; height: 24px; background: #222; border-radius: 4px; margin: 0 10px; position: relative; overflow: hidden; }
-        .dist-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 0.7rem; color: #fff; text-shadow: 0 0 2px rgba(0,0,0,0.5); font-weight: bold; width: 0%; transition: width 0.5s;}
-        
-        /* --- BOTTOM NAV --- */
-        .nav-bar {
-            position: fixed; bottom: 0; left: 0; right: 0; height: 80px;
-            background: #000; border-top: 1px solid #1a1a1a;
-            display: grid; grid-template-columns: 1fr 1fr;
-            z-index: 150;
-        }
-        .nav-btn {
-            background: none; border: none; color: #555;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-size: 0.75rem; gap: 6px; font-weight: 700;
-        }
-        .nav-btn.active { color: #fff; }
-        .nav-btn i { font-size: 1.4rem; }
-
-        /* --- OVERLAYS --- */
-        .toast {
-            position: fixed; bottom: 90px; left: 20px; right: 20px;
-            background: #222; border: 1px solid #333; color: #fff;
-            padding: 15px; border-radius: 10px;
-            display: flex; justify-content: space-between; align-items: center;
-            transform: translateY(150%); transition: transform 0.3s; z-index: 200;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .toast.show { transform: translateY(0); }
-        .btn-undo { background: none; border: 1px solid #555; color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; }
-        .toast-msg { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-
-        /* MODALS */
-        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:300; align-items:center; justify-content:center; }
-        .modal-content { background:#222; padding:25px; border-radius:15px; width:85%; text-align:center; border: 1px solid #444; }
-        .modal-btn { width:100%; padding:15px; background:#333; border:none; color:#fff; border-radius:8px; margin-bottom:10px; font-weight:bold; font-size: 1rem; }
-        .slider-container { margin: 20px 0; text-align: left; }
-        input[type=range] { width: 100%; margin-top: 10px; }
-        
-        #confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
-
-        @keyframes pulseYellow { 0% { border-color: #ffb74d; } 50% { border-color: #554010; } 100% { border-color: #ffb74d; } }
-        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-
-    </style>
+.toast { position: fixed; left: var(--pad); right: var(--pad); bottom: calc(var(--nav) + 14px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 4px 16px; border-radius: 15px; background: var(--paper); color: var(--ink); font-weight: 600; z-index: 20; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></symbol>
+<symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 19v-6M12 19V5M19 19v-9"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+</defs></svg>
 
-    <canvas id="confetti"></canvas>
-
-    <!-- HEADER -->
-    <div class="fixed-header">
-        <div class="top-deck">
-            <div class="clock-area">
-                <h1 id="clock">07:00</h1>
-                <p>COMMANDER V14</p>
-            </div>
-            
-            <div class="header-right">
-                <div class="rings-wrapper">
-                    <!-- Ring 1: Tid (17h) -->
-                    <div class="ring-box">
-                        <svg class="ring-svg" viewBox="0 0 50 50">
-                            <circle class="ring-bg" cx="25" cy="25" r="20"></circle>
-                            <circle id="ring-day" class="ring-val" cx="25" cy="25" r="20" stroke="#666"></circle>
-                        </svg>
-                        <div class="ring-icon">🕒</div>
-                    </div>
-                    <!-- Ring 2: Budget -->
-                    <div class="ring-box">
-                        <svg class="ring-svg" viewBox="0 0 50 50">
-                            <circle class="ring-bg" cx="25" cy="25" r="20"></circle>
-                            <circle id="ring-budget" class="ring-val" cx="25" cy="25" r="20" stroke="#ff8800"></circle>
-                        </svg>
-                        <div class="ring-icon">🔥</div>
-                    </div>
-                </div>
-                <button class="menu-btn" onclick="openSettings()"><i class="fas fa-bars"></i></button>
-            </div>
-        </div>
-
-        <div class="filter-bar">
-            <div class="filter-pill active" onclick="setFilter('today', this)">IDAG</div>
-            <div class="filter-pill" onclick="setFilter('all', this)">ALLA</div>
-            <div class="filter-pill" onclick="setFilter('todo', this)">GÖRA</div>
-        </div>
-    </div>
-
-    <!-- MAIN DASHBOARD -->
-    <div id="view-today" class="view-section active">
-        <!-- FIXED SUMMARY CARD -->
-        <div class="summary-card">
-            <div>
-                <span class="sum-val" id="sum-time">0h 0m</span>
-                <span class="sum-label">Totalt Idag</span>
-            </div>
-            <div class="sum-sep"></div>
-            <div>
-                <span class="sum-val" id="sum-tasks">0/0</span>
-                <span class="sum-label">Klara Mål</span>
-            </div>
-            <div class="sum-sep"></div>
-            <div>
-                <span class="sum-val" id="sum-eff">0%</span>
-                <span class="sum-label">Av Dagens Mål</span>
-            </div>
-        </div>
-
-        <!-- BUDGET OVERVIEW -->
-        <div class="budget-overview">
-            <div class="budget-row">
-                <span class="budget-label">PRIO 1 (TUNG)</span>
-                <div class="budget-bar-bg">
-                    <div class="budget-bar-fill" id="budget-p1" style="background:var(--p1-grad)"></div>
-                </div>
-                <span class="budget-text" id="budget-p1-text">0h/6h</span>
-            </div>
-            <div class="budget-row">
-                <span class="budget-label">PRIO 2 (BALANS)</span>
-                <div class="budget-bar-bg">
-                    <div class="budget-bar-fill" id="budget-p2" style="background:var(--p2-grad)"></div>
-                </div>
-                <span class="budget-text" id="budget-p2-text">0h/4h</span>
-            </div>
-            <div class="budget-row">
-                <span class="budget-label">PRIO 3 (GRUND)</span>
-                <div class="budget-bar-bg">
-                    <div class="budget-bar-fill" id="budget-p3" style="background:var(--p3-grad)"></div>
-                </div>
-                <span class="budget-text" id="budget-p3-text">0h/4h</span>
-            </div>
-            <div style="height:10px;"></div>
-            <div class="budget-row">
-                <span class="budget-label">PRIO 0 (VECKA)</span>
-                <div class="budget-bar-bg">
-                    <div class="budget-bar-fill" id="budget-p0" style="background:#666"></div>
-                </div>
-                <span class="budget-text" id="budget-p0-text">0h/14h</span>
-            </div>
-        </div>
-
-        <div id="task-list"></div>
-    </div>
-
-    <!-- STATS VIEW -->
-    <div id="view-stats" class="view-section">
-        <h2>Veckans Översikt</h2>
-        <div id="week-chart" class="chart-container"></div>
-        
-        <h2>Prio Fördelning</h2>
-        <div id="prio-breakdown"></div>
-    </div>
-
-    <!-- SETTINGS MODAL -->
-    <div id="modal-settings" class="modal" onclick="if(event.target===this) this.style.display='none'">
-        <div class="modal-content">
-            <h3>Inställningar</h3>
-            
-            <div class="slider-container">
-                <label style="color:#aaa; font-size:0.9rem;">Dagens Mål: <span id="goal-display" style="color:#fff; font-weight:bold;">14h</span></label>
-                <input type="range" id="goal-slider" min="60" max="1020" step="30" oninput="updateGoal(this.value)">
-            </div>
-
-            <button class="modal-btn" onclick="exportData()"><i class="fas fa-download"></i> Exportera Data</button>
-            <button class="modal-btn" onclick="document.getElementById('file-input').click()"><i class="fas fa-upload"></i> Importera Data</button>
-            <input type="file" id="file-input" style="display:none" onchange="importData(this)">
-            
-            <button class="modal-btn" style="background:#8b0000; margin-top:20px;" onclick="confirmReset()">
-                <i class="fas fa-exclamation-triangle"></i> Nollställ Dagens Data
-            </button>
-
-            <button class="modal-btn" style="background:#444; margin-top:10px;" onclick="document.getElementById('modal-settings').style.display='none'">Stäng</button>
-        </div>
-    </div>
-
-    <!-- ADD TIME MODAL -->
-    <div id="modal-addtime" class="modal" onclick="if(event.target===this) closeAddTime()">
-        <div class="modal-content">
-            <h3>⏱️ Lägg till tid</h3>
-            <p id="add-project-title" style="color:#aaa; font-size:0.9rem; margin-bottom:20px;">Projekt</p>
-            
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
-                <button class="modal-btn" style="padding:12px;" onclick="quickAddTime(15)">+15 min</button>
-                <button class="modal-btn" style="padding:12px;" onclick="quickAddTime(30)">+30 min</button>
-                <button class="modal-btn" style="padding:12px;" onclick="quickAddTime(60)">+1h</button>
-                <button class="modal-btn" style="padding:12px;" onclick="quickAddTime(120)">+2h</button>
-            </div>
-            
-            <div style="margin:20px 0; text-align:left;">
-                <label style="color:#aaa; font-size:0.9rem;">
-                    Custom: <span id="custom-time-display" style="color:#fff; font-weight:bold;">45 min</span>
-                </label>
-                <input type="range" id="custom-time-slider" min="5" max="300" step="5" value="45" 
-                       oninput="document.getElementById('custom-time-display').innerText = this.value + ' min'">
-            </div>
-            
-            <button class="modal-btn" style="background:var(--p2-grad);" onclick="quickAddTime(parseInt(document.getElementById('custom-time-slider').value))">
-                <i class="fas fa-check"></i> Lägg till Custom
-            </button>
-            
-            <button class="modal-btn" style="background:#444; margin-top:10px;" onclick="closeAddTime()">
-                Avbryt
-            </button>
-        </div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast" class="toast">
-        <span class="toast-msg"><i class="fas fa-info-circle"></i> Meddelande</span>
-        <button id="toast-undo-btn" class="btn-undo" onclick="undoLast()">ÅNGRA</button>
-    </div>
-
-    <!-- BOTTOM NAV -->
-    <div class="nav-bar">
-        <button class="nav-btn active" onclick="switchView('today', this)"><i class="fas fa-bolt"></i>FOKUS</button>
-        <button class="nav-btn" onclick="switchView('stats', this)"><i class="fas fa-chart-bar"></i>STATISTIK</button>
-    </div>
+<main id="app"></main>
+<nav aria-label="Huvudmeny"><div>
+    <button data-act="view" data-v="today"><svg class="i"><use href="#i-focus"/></svg>Idag</button>
+    <button data-act="view" data-v="stats"><svg class="i"><use href="#i-stats"/></svg>Statistik</button>
+    <button data-act="view" data-v="projects"><svg class="i"><use href="#i-list"/></svg>Projekt</button>
+</div></nav>
+<dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toast-msg"></span><button class="link" id="toast-undo" data-act="undo">Ångra</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
 
 <script>
-    // --- KONFIGURATION (27 PROJEKT) ---
-    const projects = [
-        // PRIO 0 (Vecka)
-        { id: 'video_edit', title: 'Videoredigering', icon: '🎬', prio: 0, target: 840, period: 'week' },
-        
-        // PRIO 1 (Dag)
-        { id: 'yt_long', title: 'YouTube Lång', icon: '📹', prio: 1, target: 120, period: 'day' },
-        { id: 'yt_short', title: 'YouTube Kort', icon: '📱', prio: 1, target: 60, period: 'day' },
-        
-        // PRIO 2 (Dag)
-        { id: 'social', title: 'Social Media', icon: '💬', prio: 2, target: 45, period: 'day' },
-        { id: 'fam_act', title: 'Familj & Lek', icon: '🎲', prio: 2, target: 60, period: 'day' },
-        { id: 'azzah', title: 'Azzah Tid', icon: '❤️', prio: 2, target: 60, period: 'day' },
-        { id: 'kids', title: 'Barn 1-mot-1', icon: '👶', prio: 2, target: 30, period: 'day' },
-        { id: 'health', title: 'Hälsa', icon: '🌿', prio: 2, target: 45, period: 'day' },
-        
-        // PRIO 3 (Dag)
-        { id: 'prayer', title: 'Bön & Adhkar', icon: '📿', prio: 3, target: 30, period: 'day' },
-        { id: 'meals', title: 'Mat & Hus', icon: '🏠', prio: 3, target: 45, period: 'day' },
-        { id: 'autobio', title: 'Självbiografi', icon: '📚', prio: 3, target: 15, period: 'day' },
-        { id: 'learning', title: 'Lärande', icon: '🧠', prio: 3, target: 30, period: 'day' },
-        
-        // PRIO 4 (Vecka)
-        { id: 'thriller', title: 'Bok: Deckare', icon: '🕵️‍♂️', prio: 4, target: 30, period: 'week' },
-        { id: 'biz', title: 'Business/Merch', icon: '💼', prio: 4, target: 30, period: 'week' },
-        { id: 'prep', title: 'Meal Prep', icon: '🥦', prio: 4, target: 60, period: 'week' },
-        { id: 'podcast', title: 'Podcast', icon: '🎙️', prio: 4, target: 30, period: 'week' },
-        { id: 'groups', title: 'Online Grupper', icon: '👥', prio: 4, target: 30, period: 'week' },
-        
-        // PRIO 5 (Biweek)
-        { id: 'coach_setup', title: 'Coaching Setup', icon: '🎓', prio: 5, target: 30, period: 'biweek' },
-        { id: 'fam_coach', title: 'Familj & Faderscoach', icon: '👨‍👩‍👧', prio: 5, target: 30, period: 'biweek' },
-        
-        // PRIO 6 (Month)
-        { id: 'adhd_book', title: 'ADHD Bok', icon: '📖', prio: 6, target: 30, period: 'month' },
-        { id: 'blog', title: 'Blogg/Artiklar', icon: '📝', prio: 6, target: 30, period: 'month' },
-        { id: 'basketball', title: 'Basketball', icon: '🏀', prio: 6, target: 30, period: 'month' },
-        { id: 'workshop', title: 'Workshopdesign', icon: '🎨', prio: 6, target: 30, period: 'month' },
-        { id: 'ai_tech', title: 'AI & Tech', icon: '🤖', prio: 6, target: 30, period: 'month' },
-        { id: 'strategy', title: 'Strategi', icon: '♟️', prio: 6, target: 30, period: 'month' },
-        { id: 'networking', title: 'Socialt/Nätverkande', icon: '🌐', prio: 6, target: 30, period: 'month' }
-    ];
+'use strict';
+const VERSION = '15.0';
 
-    const WAKE_TIME = 7; 
-    const SLEEP_TIME = 24;
+// --- STANDARDPROJEKT (används tills du ändrar något under Projekt) ---
+const DEFAULT_PROJECTS = [
+    { id: 'video_edit', title: 'Videoredigering', icon: '🎬', prio: 0, target: 840, period: 'week' },
+    { id: 'yt_long', title: 'YouTube Lång', icon: '📹', prio: 1, target: 120, period: 'day' },
+    { id: 'yt_short', title: 'YouTube Kort', icon: '📱', prio: 1, target: 60, period: 'day' },
+    { id: 'social', title: 'Social Media', icon: '💬', prio: 2, target: 45, period: 'day' },
+    { id: 'fam_act', title: 'Familj & Lek', icon: '🎲', prio: 2, target: 60, period: 'day' },
+    { id: 'azzah', title: 'Azzah Tid', icon: '❤️', prio: 2, target: 60, period: 'day' },
+    { id: 'kids', title: 'Barn 1-mot-1', icon: '👶', prio: 2, target: 30, period: 'day' },
+    { id: 'health', title: 'Hälsa', icon: '🌿', prio: 2, target: 45, period: 'day' },
+    { id: 'prayer', title: 'Bön & Adhkar', icon: '📿', prio: 3, target: 30, period: 'day' },
+    { id: 'meals', title: 'Mat & Hus', icon: '🏠', prio: 3, target: 45, period: 'day' },
+    { id: 'autobio', title: 'Självbiografi', icon: '📚', prio: 3, target: 15, period: 'day' },
+    { id: 'learning', title: 'Lärande', icon: '🧠', prio: 3, target: 30, period: 'day' },
+    { id: 'thriller', title: 'Bok: Deckare', icon: '🕵️‍♂️', prio: 4, target: 30, period: 'week' },
+    { id: 'biz', title: 'Business/Merch', icon: '💼', prio: 4, target: 30, period: 'week' },
+    { id: 'prep', title: 'Meal Prep', icon: '🥦', prio: 4, target: 60, period: 'week' },
+    { id: 'podcast', title: 'Podcast', icon: '🎙️', prio: 4, target: 30, period: 'week' },
+    { id: 'groups', title: 'Online Grupper', icon: '👥', prio: 4, target: 30, period: 'week' },
+    { id: 'coach_setup', title: 'Coaching Setup', icon: '🎓', prio: 5, target: 30, period: 'biweek' },
+    { id: 'fam_coach', title: 'Familj & Faderscoach', icon: '👨‍👩‍👧', prio: 5, target: 30, period: 'biweek' },
+    { id: 'adhd_book', title: 'ADHD Bok', icon: '📖', prio: 6, target: 30, period: 'month' },
+    { id: 'blog', title: 'Blogg/Artiklar', icon: '📝', prio: 6, target: 30, period: 'month' },
+    { id: 'basketball', title: 'Basketball', icon: '🏀', prio: 6, target: 30, period: 'month' },
+    { id: 'workshop', title: 'Workshopdesign', icon: '🎨', prio: 6, target: 30, period: 'month' },
+    { id: 'ai_tech', title: 'AI & Tech', icon: '🤖', prio: 6, target: 30, period: 'month' },
+    { id: 'strategy', title: 'Strategi', icon: '♟️', prio: 6, target: 30, period: 'month' },
+    { id: 'networking', title: 'Socialt/Nätverkande', icon: '🌐', prio: 6, target: 30, period: 'month' }
+];
+const ZONES = ['Heldag', 'Tung zon', 'Balans', 'Grund', 'Längre fram'];
+const STACK = [1, 3, 2, 4, 0]; // Ordning som håller färgerna åtskilda även vid färgblindhet
+const PERIODS = { day: 'per dag', week: 'per vecka', biweek: 'varannan vecka', month: 'per månad' };
+const KEY = 'khalifa_v14_'; // Samma nycklar som V14, så att gammal data följer med
+const LONG_TIMER = 240;
 
-    // --- STATE MANAGER ---
-    let history = JSON.parse(localStorage.getItem('khalifa_v14_hist')) || {};
-    let sessions = JSON.parse(localStorage.getItem('khalifa_v14_sessions')) || {};
-    let workGoal = parseInt(localStorage.getItem('khalifa_v14_goal')) || 840; 
-    let undoStack = JSON.parse(localStorage.getItem('khalifa_v14_undo')) || [];
-    let lastDone = JSON.parse(localStorage.getItem('khalifa_v14_lastDone')) || {};
-    let periodProgress = JSON.parse(localStorage.getItem('khalifa_v14_periodProgress')) || {};
-    
-    const MAX_UNDO = 10;
-    let filterMode = 'today';
-    let cachedStreaks = {}; 
-    let isFullDayMode = false;
-    let fullDayProjectId = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const icon = (n, solid) => `<svg class="i${solid ? ' solid' : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const zone = p => Math.min(p.prio, 4);
 
-    // --- HELPER FUNCTIONS ---
-    function getTodayStr() { return new Date().toISOString().split('T')[0]; }
-    function getTodayData() { 
-        const d = getTodayStr();
-        if(!history[d]) history[d] = {};
-        return history[d];
-    }
-    function saveState() {
-        localStorage.setItem('khalifa_v14_hist', JSON.stringify(history));
-        localStorage.setItem('khalifa_v14_sessions', JSON.stringify(sessions));
-        localStorage.setItem('khalifa_v14_goal', workGoal);
-        localStorage.setItem('khalifa_v14_undo', JSON.stringify(undoStack));
-        localStorage.setItem('khalifa_v14_lastDone', JSON.stringify(lastDone));
-        localStorage.setItem('khalifa_v14_periodProgress', JSON.stringify(periodProgress));
-    }
-    function vibrate(ms) { if(navigator.vibrate) navigator.vibrate(ms); }
-
-    // --- RESET LOGIC ---
-    // Första dagen (YYYY-MM-DD) i den period som datumet tillhör.
-    function getPeriodStart(period, dateStr) {
-        const d = new Date(dateStr + 'T00:00:00Z');
-        if (period === 'month') return dateStr.slice(0, 8) + '01';
-        d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Måndag
-        if (period === 'biweek') {
-            // Räknas från en fast måndag, så att årsskiften aldrig ger tre veckor
-            const weeks = Math.round((d - Date.UTC(2026, 11, 21)) / (7 * 86400000));
-            if (weeks % 2 !== 0) d.setUTCDate(d.getUTCDate() - 7);
+// --- DATA ---
+function read(name, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(KEY + name)); return v === null ? fallback : v; }
+    catch (e) { return fallback; }
+}
+const validId = id => /^[\w-]{1,40}$/.test(id) && id !== '__proto__';
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function cleanHistory(raw) {
+    const out = {};
+    if (isObj(raw)) for (const day of Object.keys(raw)) {
+        if (!/^\d{4}-\d\d-\d\d$/.test(day) || !isObj(raw[day])) continue;
+        out[day] = {};
+        for (const id of Object.keys(raw[day])) {
+            const m = Math.round(Number(raw[day][id]));
+            if (validId(id) && m > 0) out[day][id] = m;
         }
-        return d.toISOString().split('T')[0];
     }
-
-    // Historiken är facit: summera det som loggats i nuvarande period.
-    function recalcPeriodProgress() {
-        const today = getTodayStr();
-        projects.filter(p => p.period !== 'day').forEach(p => {
-            const start = getPeriodStart(p.period, today);
-            periodProgress[p.id] = Object.keys(history)
-                .filter(ds => ds >= start && ds <= today)
-                .reduce((sum, ds) => sum + (history[ds][p.id] || 0), 0);
-        });
+    return out;
+}
+function cleanProjects(raw) {
+    if (!Array.isArray(raw)) return null;
+    const seen = {};
+    const list = raw.filter(p => isObj(p) && validId(p.id) && !seen[p.id] && (seen[p.id] = true)).map(p => ({
+        id: p.id, title: String(p.title || 'Projekt').slice(0, 40), icon: String(p.icon || '⭐').slice(0, 16),
+        prio: Math.min(6, Math.max(0, Math.round(Number(p.prio)) || 0)),
+        target: Math.min(20000, Math.max(5, Math.round(Number(p.target)) || 30)),
+        period: PERIODS.hasOwnProperty(p.period) ? p.period : 'day', archived: p.archived === true
+    }));
+    return list.length ? list : null;
+}
+function cleanSessions(raw) {
+    const out = {};
+    if (isObj(raw)) for (const id of Object.keys(raw)) {
+        const s = raw[id];
+        if (!isObj(s) || !projects.some(p => p.id === id && !p.archived)) continue;
+        const running = s.state === 'running' && Number(s.startTime) > 0;
+        out[id] = { accumulated: Math.max(0, Number(s.accumulated) || 0), state: running ? 'running' : 'paused', startTime: running ? Number(s.startTime) : null };
     }
+    return out;
+}
+const cleanGoal = g => Math.min(1020, Math.max(30, Math.round(Number(g)) || 840));
 
-    // Returnerar true om en ny vecka, tvåveckorsperiod eller månad har börjat.
-    function checkPeriodResets() {
-        const today = getTodayStr();
-        const key = ['week', 'biweek', 'month'].map(x => getPeriodStart(x, today)).join('|');
-        const lastKey = localStorage.getItem('khalifa_v14_periodKey');
-        if (lastKey === key) return false;
-
-        recalcPeriodProgress();
-        saveState();
-        localStorage.setItem('khalifa_v14_periodKey', key);
-        if (lastKey) showToast("🔄 Ny period: målen är uppdaterade", false);
+let projects, history, sessions, goal;
+function load() {
+    projects = cleanProjects(read('projects', null)) || DEFAULT_PROJECTS.map(p => ({ ...p, archived: false }));
+    history = cleanHistory(read('hist', {}));
+    sessions = cleanSessions(read('sessions', {}));
+    goal = cleanGoal(read('goal', 840));
+}
+function save() {
+    try {
+        localStorage.setItem(KEY + 'hist', JSON.stringify(history));
+        localStorage.setItem(KEY + 'sessions', JSON.stringify(sessions));
+        localStorage.setItem(KEY + 'goal', goal);
+        localStorage.setItem(KEY + 'projects', JSON.stringify(projects));
         return true;
-    }
+    } catch (e) { toast('Kunde inte spara. Exportera din data.'); return false; }
+}
+const snapshot = () => JSON.stringify({ projects, history, sessions, goal });
+let undoState = null;
 
-    // --- STREAK OPTIMIZATION ---
-    function updateStreaks() {
-        cachedStreaks = {};
-        projects.forEach(p => {
-            let s = 0;
-            for(let i=1; i<30; i++) {
-                const d = new Date(); d.setDate(d.getDate() - i);
-                const ds = d.toISOString().split('T')[0];
-                if(history[ds] && history[ds][p.id] > 10) s++;
-                else break;
-            }
-            cachedStreaks[p.id] = s;
-        });
-    }
+// --- DATUM ---
+const pad = n => String(n).padStart(2, '0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dateKey(new Date());
+function shift(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function periodStart(period, day) {
+    if (period === 'day') return day;
+    if (period === 'month') return day.slice(0, 8) + '01';
+    const d = new Date(day + 'T00:00:00Z');
+    const monday = shift(day, -((d.getUTCDay() + 6) % 7));
+    if (period === 'week') return monday;
+    // Räknas från en fast måndag, så att årsskiften aldrig ger tre veckor
+    const weeks = Math.round((new Date(monday + 'T00:00:00Z') - Date.UTC(2026, 11, 21)) / 604800000);
+    return weeks % 2 ? shift(monday, -7) : monday;
+}
+function daysLeft(period, day) {
+    const start = periodStart(period, day);
+    const end = period === 'day' ? shift(start, 1) : period === 'week' ? shift(start, 7) : period === 'biweek' ? shift(start, 14)
+        : periodStart('month', shift(start, 32));
+    return Math.round((new Date(end) - new Date(day)) / 86400000);
+}
 
-    // --- RENDER ENGINE ---
-    function render() {
-        if(Object.keys(cachedStreaks).length === 0) updateStreaks();
-        renderList();
-        renderBudgets();
-        renderSummary();
-        updateRings();
-    }
+// --- BERÄKNINGAR ---
+const project = id => projects.find(p => p.id === id);
+const logged = (id, day) => (history[day] && history[day][id]) || 0;
+function sessionMs(id) { const s = sessions[id]; return s ? s.accumulated + (s.state === 'running' ? Math.max(0, Date.now() - s.startTime) : 0) : 0; }
+const pending = id => Math.floor(sessionMs(id) / 60000);
+function progress(p) {
+    const t = today(), start = periodStart(p.period, t);
+    if (p.period === 'day') return logged(p.id, t) + pending(p.id);
+    return Object.keys(history).reduce((sum, d) => d >= start && d <= t ? sum + logged(p.id, d) : sum, 0) + pending(p.id);
+}
+function enoughToday(p) { // Har dagens andel av målet gjorts?
+    const done = progress(p);
+    if (done >= p.target) return true;
+    if (p.period === 'day') return false;
+    const now = logged(p.id, today()) + pending(p.id);
+    return now >= (p.target - done + now) / daysLeft(p.period, today());
+}
+function streak(p) {
+    const min = Math.min(10, p.target);
+    let day = today(), n = 0;
+    if (logged(p.id, day) < min) day = shift(day, -1);
+    while (logged(p.id, day) >= min) { n++; day = shift(day, -1); }
+    return n;
+}
+function lastDone(p) {
+    const day = Object.keys(history).filter(d => logged(p.id, d) > 0).sort().pop();
+    if (!day) return 'Inte påbörjad än';
+    const n = Math.round((new Date(today()) - new Date(day)) / 86400000);
+    return n <= 0 ? 'Senast idag' : n === 1 ? 'Senast igår' : `Senast för ${n} dagar sedan`;
+}
+function dayByZone(day) {
+    const z = [0, 0, 0, 0, 0];
+    Object.keys(history[day] || {}).forEach(id => { const p = project(id); z[p ? zone(p) : 4] += history[day][id]; });
+    if (day === today()) Object.keys(sessions).forEach(id => { z[zone(project(id))] += pending(id); });
+    return z;
+}
+const sum = a => a.reduce((x, y) => x + y, 0);
+function fmt(m) { const h = Math.floor(m / 60), r = m % 60; return !h ? `${r} min` : r ? `${h} h ${r} min` : `${h} h`; }
+function fmtClock(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600); return (h ? h + ':' + pad(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + pad(s % 60); }
 
-    function shouldShowInTodayFilter(p) {
-        if (p.prio <= 3) return true;
-        const last = lastDone[p.id];
-        const daysSince = last ? Math.floor((Date.now() - new Date(last)) / (86400000)) : 999;
-        const curr = periodProgress[p.id] || 0;
-        const notDone = curr < p.target;
-        
-        if (p.prio === 4) return daysSince > 7 || notDone;
-        if (p.prio === 5) return daysSince > 14 || notDone;
-        if (p.prio === 6) return daysSince > 30 || notDone;
-        return false;
-    }
+// --- VYER ---
+let view = 'today', focusId = null, skip = 0, showLater = false, range = 7, pick = null, logDay = 0, renderedDay = '', renderedPending = 0;
+const pendingTotal = () => sum(Object.keys(sessions).map(pending));
+const active = () => projects.filter(p => !p.archived);
 
-    function getLastDoneText(id, prio) {
-        const last = lastDone[id];
-        if (!last) return "❓ Aldrig gjord";
-        
-        const daysSince = Math.floor((Date.now() - new Date(last)) / (1000*60*60*24));
-        
-        if (daysSince === 0) return "✅ Idag";
-        if (daysSince === 1) return "📅 Igår";
-        if (daysSince < 7) return `📅 ${daysSince}d sedan`;
-        
-        // VARNINGAR för försenade projekt
-        if (prio === 4 && daysSince > 7) return `⚠️ ${daysSince}d sedan`;
-        if (prio === 5 && daysSince > 14) return `🚨 ${daysSince}d sedan`;
-        if (prio === 6 && daysSince > 30) return `🚨 ${daysSince}d sedan`;
-        
-        return `📅 ${daysSince}d sedan`;
-    }
+function render() {
+    renderedDay = today(); renderedPending = pendingTotal();
+    if (focusId && !active().some(p => p.id === focusId)) focusId = null;
+    $('app').innerHTML = view === 'today' ? todayView() : view === 'stats' ? statsView() : projectsView();
+    document.querySelectorAll('nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    tick();
+}
+function topBar(title) {
+    return `<header class="top"><h1>${title}</h1><button class="icon-btn" data-act="settings" aria-label="Inställningar">${icon('gear')}</button></header>`;
+}
+const dateTitle = () => esc(new Date().toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }));
 
-    function renderList() {
-        const list = document.getElementById('task-list');
-        list.innerHTML = '';
-        const todayData = getTodayData();
-
-        // Group headers
-        let zoneStats = { 0:{d:0,t:0}, 1:{d:0,t:0}, 2:{d:0,t:0}, 3:{d:0,t:0}, 4:{d:0,t:0} };
-        projects.forEach(p => {
-            const z = p.prio > 3 ? 4 : p.prio;
-            zoneStats[z].t += p.target;
-            zoneStats[z].d += (p.period === 'day' ? (todayData[p.id] || 0) : (periodProgress[p.id] || 0));
-        });
-
-        const sorted = [...projects].sort((a,b) => a.prio - b.prio);
-        let lastPrio = -1;
-
-        sorted.forEach(p => {
-            if (filterMode === 'today' && !shouldShowInTodayFilter(p)) return;
-            
-            // Progress Calculation
-            let currentProgress, targetProgress;
-            if (p.period === 'day') {
-                currentProgress = todayData[p.id] || 0;
-            } else {
-                currentProgress = periodProgress[p.id] || 0;
-            }
-            targetProgress = p.target;
-            
-            if (filterMode === 'todo' && currentProgress >= targetProgress) return;
-
-            // Headers
-            if(p.prio !== lastPrio) {
-                let z = p.prio > 3 ? 4 : p.prio;
-                let label = "FRAMTID";
-                let icon = "🚀";
-                if(z===0) { label="HELDAG / VECKA"; icon="🔥"; }
-                if(z===1) { label="TUNG ZON"; icon="🔴"; }
-                if(z===2) { label="BALANS"; icon="🟠"; }
-                if(z===3) { label="GRUND"; icon="🔵"; }
-
-                const doneH = formatTimeShort(zoneStats[z].d);
-                const targH = formatTimeShort(zoneStats[z].t);
-
-                list.innerHTML += `
-                    <div class="zone-header">
-                        <span class="zone-title">${icon} ${label}</span>
-                        <span class="zone-stats">${doneH} / ${targH}</span>
-                    </div>`;
-                lastPrio = p.prio;
-            }
-
-            // Session data
-            const session = sessions[p.id];
-            const isRunning = session && session.state === 'running';
-            const isPaused = session && session.state === 'paused';
-            
-            let pendingMins = 0;
-            if (session) {
-                const elapsed = isRunning ? (Date.now() - session.startTime) : 0;
-                pendingMins = Math.floor((session.accumulated + elapsed) / 60000);
-            }
-
-            const totalDisplayMins = currentProgress + pendingMins;
-            const progressPct = (totalDisplayMins / targetProgress) * 100;
-            const isOverTarget = progressPct > 100;
-            const streak = cachedStreaks[p.id] || 0;
-
-            // Classes
-            let classes = 'task-card';
-            if(p.prio === 0) classes += ' prio-0';
-            else if(p.prio === 1) classes += ' prio-1';
-            else if(p.prio === 2) classes += ' prio-2';
-            else if(p.prio === 3) classes += ' prio-3';
-            else classes += ' prio-low';
-
-            if(isRunning) classes += ' recording';
-            if(isPaused) classes += ' paused';
-            if(currentProgress >= targetProgress && !isRunning) classes += ' done';
-            if(isOverTarget) classes += ' over-target';
-            if(isFullDayMode && p.id !== fullDayProjectId) classes += ' disabled';
-
-            // Text logic
-            let timeTxt = formatTime(currentProgress);
-            if (p.period !== 'day') {
-                let suffix = p.period === 'week' ? 'v' : (p.period === 'biweek' ? '2v' : 'mån');
-                timeTxt = `${formatTime(currentProgress)}/${formatTime(targetProgress)} ${suffix}`;
-            }
-            
-            if (isRunning) timeTxt = "REC...";
-            
-            let pendingTxt = "";
-            if (isPaused && pendingMins > 0) pendingTxt = `+${pendingMins}m PÅGÅR`;
-
-            const streakHtml = streak > 0 ? `<span style="color:#ff9800; font-size:0.7rem;">🔥 ${streak}</span>` : '';
-            const lastDoneTxt = getLastDoneText(p.id, p.prio);
-
-            // Fullday Button for Prio 0
-            let extraBtn = '';
-            if (p.prio === 0) {
-                extraBtn = `<button class="btn-fullday" onclick="toggleFullDayMode('${p.id}', event)">
-                    ${isFullDayMode ? '🔓 Avsluta Heldag' : '🔒 Heldag-läge'}
-                </button>`;
-            }
-
-            let btnIcon = isRunning ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
-
-            const html = `
-                <div class="${classes}" id="card-${p.id}" 
-                     oncontextmenu="return false;" 
-                     ontouchstart="startLongPress('${p.id}', event)" 
-                     ontouchend="cancelLongPress()"
-                     onmousedown="startLongPress('${p.id}', event)" 
-                     onmouseup="cancelLongPress()">
-                     
-                    <div class="card-top">
-                        <div style="flex-grow:1">
-                            <span class="task-title">${p.icon} ${p.title}</span>
-                            <div class="task-meta">
-                                <div class="task-meta-row">
-                                    <span>Mål: ${p.target}m</span>
-                                    ${streakHtml}
-                                </div>
-                                <div class="task-meta-row" style="color:#666; font-size:0.7rem;">
-                                    ${lastDoneTxt}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="control-group">
-                            <div class="badge-container">
-                                <div class="timer-badge" id="badge-${p.id}">${timeTxt}</div>
-                                <div class="pending-text" id="pending-${p.id}">${pendingTxt}</div>
-                            </div>
-                            <button class="btn-add" onclick="openAddTime('${p.id}', event)"><i class="fas fa-plus"></i></button>
-                            <button class="btn-stop" onclick="stopTask('${p.id}', event)"><i class="fas fa-stop"></i></button>
-                            <button class="btn-main" onclick="toggleTask('${p.id}', event)">${btnIcon}</button>
-                        </div>
-                    </div>
-                    <div class="card-progress-bg">
-                        <div class="card-progress-fill" style="width:${Math.min(progressPct, 200)}%"></div>
-                    </div>
-                    ${extraBtn}
-                </div>
-            `;
-            list.innerHTML += html;
-        });
-    }
-
-    function renderBudgets() {
-        const d = getTodayData();
-        let budgets = { 1: 0, 2: 0, 3: 0 };
-        
-        // Prio 1-3
-        projects.forEach(p => {
-            if (p.prio >= 1 && p.prio <= 3) {
-                let m = d[p.id] || 0;
-                if (sessions[p.id]) {
-                    const elapsed = sessions[p.id].state === 'running' ? (Date.now() - sessions[p.id].startTime) : 0;
-                    m += Math.floor((sessions[p.id].accumulated + elapsed) / 60000);
-                }
-                budgets[p.prio] += m;
-            }
-        });
-
-        const updateBar = (id, val, max) => {
-            const pct = Math.min(100, (val/max)*100);
-            document.getElementById(id).style.width = pct + '%';
-            document.getElementById(id+'-text').innerText = formatTime(val) + '/' + formatTime(max);
-        };
-
-        updateBar('budget-p1', budgets[1], 360); // 6h
-        updateBar('budget-p2', budgets[2], 240); // 4h
-        updateBar('budget-p3', budgets[3], 240); // 4h
-
-        // Prio 0 (Video) - Weekly
-        const p0Mins = periodProgress['video_edit'] || 0;
-        let p0Pending = 0;
-        if (sessions['video_edit']) {
-             const elapsed = sessions['video_edit'].state === 'running' ? (Date.now() - sessions['video_edit'].startTime) : 0;
-             p0Pending = Math.floor((sessions['video_edit'].accumulated + elapsed) / 60000);
-        }
-        updateBar('budget-p0', p0Mins + p0Pending, 840); // 14h
-    }
-
-    // --- TIMER ENGINE ---
-    function toggleTask(id, e) {
-        if(e) e.stopPropagation();
-        vibrate(20);
-        const now = Date.now();
-        
-        if (sessions[id]) {
-            if (sessions[id].state === 'running') {
-                sessions[id].accumulated += (now - sessions[id].startTime);
-                sessions[id].state = 'paused';
-                sessions[id].startTime = null;
-            } else if (sessions[id].state === 'paused') {
-                sessions[id].state = 'running';
-                sessions[id].startTime = now;
-            }
-        } else {
-            sessions[id] = { accumulated: 0, state: 'running', startTime: now };
-        }
-        saveState(); render();
-    }
-
-    function stopTask(id, e) {
-        if(e) e.stopPropagation();
-        vibrate(40);
-        if(!sessions[id]) return;
-        
-        let final = 0;
-        if(sessions[id].state === 'running') final = Date.now() - sessions[id].startTime;
-        const total = sessions[id].accumulated + final;
-        const mins = Math.floor(total / 60000);
-        
-        if(mins > 0) commitTime(id, mins);
-        delete sessions[id];
-        saveState(); render();
-    }
-
-    function commitTime(id, mins) {
-        const d = getTodayStr();
-        if(!history[d]) history[d] = {};
-        if(!history[d][id]) history[d][id] = 0;
-        history[d][id] += mins;
-
-        // V14 Updates
-        const p = projects.find(x => x.id === id);
-        
-        // 1. Last Done
-        lastDone[id] = d;
-        
-        // 2. Period Progress
-        if (p.period !== 'day') {
-            if(!periodProgress[id]) periodProgress[id] = 0;
-            periodProgress[id] += mins;
-        }
-
-        // Confetti logic (check period target or daily target)
-        let currentTotal = p.period === 'day' ? history[d][id] : periodProgress[id];
-        if ((currentTotal - mins) < p.target && currentTotal >= p.target) {
-            setTimeout(triggerConfetti, 500);
-            vibrate([100, 50, 100]);
-        }
-
-        // Undo
-        undoStack.push({ date: d, id: id, mins: mins, timestamp: Date.now() });
-        if(undoStack.length > MAX_UNDO) undoStack.shift();
-
-        showToast(`💾 ${mins}m sparad.`, true);
-        saveState();
-    }
-
-    function undoLast() {
-        if(undoStack.length === 0) return;
-        const act = undoStack.pop();
-        const p = projects.find(x => x.id === act.id);
-
-        // Reverse history
-        history[act.date][act.id] -= act.mins;
-        if(history[act.date][act.id] < 0) history[act.date][act.id] = 0;
-
-        // Reverse Period Progress
-        recalcPeriodProgress();
-
-        saveState();
-        document.getElementById('toast').classList.remove('show');
-        render();
-    }
-
-    // --- FULL DAY MODE ---
-    function toggleFullDayMode(id, e) {
-        if(e) e.stopPropagation();
-        isFullDayMode = !isFullDayMode;
-        fullDayProjectId = isFullDayMode ? id : null;
-        render();
-        if(isFullDayMode) showToast("🔥 HELDAG-LÄGE AKTIVERAT", false);
-    }
-
-    // --- MANUAL TIME ---
-    let addTimeProjectId = null;
-    function openAddTime(id, e) {
-        if(e) e.stopPropagation();
-        addTimeProjectId = id;
-        const p = projects.find(x => x.id === id);
-        document.getElementById('add-project-title').innerText = `${p.icon} ${p.title}`;
-        document.getElementById('custom-time-slider').value = 45;
-        document.getElementById('custom-time-display').innerText = '45 min';
-        document.getElementById('modal-addtime').style.display = 'flex';
-    }
-    function closeAddTime() { document.getElementById('modal-addtime').style.display = 'none'; addTimeProjectId = null; }
-    function quickAddTime(mins) {
-        if(!addTimeProjectId) return;
-        vibrate(30);
-        commitTime(addTimeProjectId, parseInt(mins));
-        closeAddTime();
-        render();
-        showToast(`⏱️ +${mins}m tillagd manuellt`, true);
-    }
-
-    // --- LONG PRESS ---
-    let pressTimer, startX, startY, moved;
-    function startLongPress(id, e) {
-        if(e.touches) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; } 
-        else { startX = e.clientX; startY = e.clientY; }
-        moved = false;
-        const card = document.getElementById(`card-${id}`);
-        card.classList.add('pressing');
-        pressTimer = setTimeout(() => {
-            if(!moved) {
-                vibrate(100);
-                commitTime(id, 5);
-                card.classList.remove('pressing');
-                showToast("⚡ +5 minuter tillagt!", true);
-                render();
-            }
-        }, 1200);
-    }
-    function cancelLongPress() { 
-        clearTimeout(pressTimer);
-        document.querySelectorAll('.task-card').forEach(c => c.classList.remove('pressing'));
-    }
-
-    // --- LIVE LOOP ---
-    setInterval(() => {
-        document.getElementById('clock').innerText = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-        Object.keys(sessions).forEach(id => {
-            if(sessions[id].state === 'running') {
-                const ms = sessions[id].accumulated + (Date.now() - sessions[id].startTime);
-                const totalSec = Math.floor(ms/1000);
-                const txt = `${Math.floor(totalSec/60)}:${String(totalSec%60).padStart(2,'0')}`;
-                const el = document.getElementById(`badge-${id}`);
-                if(el) el.innerText = txt;
-            }
-        });
-        if (checkPeriodResets()) render(); // Ny period medan appen är öppen
-        renderBudgets(); // Update bars live
-    }, 1000);
-
-    // --- STANDARD UTILS ---
-    function renderSummary() {
-        const d = getTodayData();
-        let total = 0, doneCount = 0;
-        projects.forEach(p => {
-            let m = d[p.id] || 0;
-            if(sessions[p.id]) {
-                const el = sessions[p.id].state === 'running' ? (Date.now()-sessions[p.id].startTime) : 0;
-                m += Math.floor((sessions[p.id].accumulated + el)/60000);
-            }
-            total += m;
-            // Check targets based on period progress for non-daily tasks
-            const prog = p.period === 'day' ? m : (periodProgress[p.id] || 0) + (p.period !== 'day' && sessions[p.id] ? Math.floor((sessions[p.id].accumulated + (sessions[p.id].state==='running'?(Date.now()-sessions[p.id].startTime):0))/60000) : 0);
-            if(prog >= p.target) doneCount++;
-        });
-        document.getElementById('sum-time').innerText = formatTime(total);
-        document.getElementById('sum-tasks').innerText = `${doneCount}/${projects.length}`;
-        const eff = workGoal > 0 ? Math.round((total/workGoal)*100) : 0;
-        document.getElementById('sum-eff').innerText = `${eff}%`;
-    }
-
-    function updateRings() {
-        const h = new Date().getHours() + new Date().getMinutes()/60;
-        const dayPct = Math.max(0, Math.min(1, (h - WAKE_TIME)/(SLEEP_TIME - WAKE_TIME)));
-        setRing('ring-day', dayPct, '#666');
-        
-        const d = getTodayData();
-        let total = 0;
-        projects.filter(p => p.prio <= 3).forEach(p => {
-            let m = d[p.id] || 0;
-            if(sessions[p.id]) {
-                const el = sessions[p.id].state === 'running' ? (Date.now()-sessions[p.id].startTime) : 0;
-                m += Math.floor((sessions[p.id].accumulated + el)/60000);
-            }
-            total += m;
-        });
-        const budgetPct = workGoal > 0 ? total/workGoal : 0;
-        setRing('ring-budget', budgetPct, budgetPct >= 1 ? 'var(--gold)' : '#ff8800');
-    }
-
-    function setRing(id, pct, color) {
-        const c = document.getElementById(id);
-        const offset = (c.r.baseVal.value * 2 * Math.PI) * (1 - pct);
-        c.style.strokeDashoffset = offset;
-        c.style.stroke = color;
-    }
-
-    function formatTime(m) { return m >= 60 ? (m/60).toFixed(1) + 'h' : m + 'm'; }
-    function formatTimeShort(m) { return m >= 60 ? Math.round(m/60) + 'h' : m + 'm'; }
-    
-    function setFilter(mode, btn) {
-        filterMode = mode;
-        document.querySelectorAll('.filter-pill').forEach(el=>el.classList.remove('active'));
-        btn.classList.add('active');
-        render();
-    }
-    
-    function switchView(v, btn) {
-        document.querySelectorAll('.view-section').forEach(el=>el.classList.remove('active'));
-        document.getElementById(`view-${v}`).classList.add('active');
-        document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
-        btn.classList.add('active');
-        if(v==='stats') renderStats();
-    }
-
-    function renderStats() {
-        const cont = document.getElementById('week-chart'); cont.innerHTML = '';
-        const days = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
-        let max = 1, weekData = [], dist = {1:0, 2:0, 3:0, 4:0};
-        for(let i=6; i>=0; i--) {
-            const d = new Date(); d.setDate(d.getDate() - i);
-            const ds = d.toISOString().split('T')[0];
-            const data = history[ds] || {};
-            let daySum = 0;
-            Object.keys(data).forEach(pid => {
-                const m = data[pid]; daySum += m;
-                const p = projects.find(x=>x.id===pid);
-                if(p) dist[p.prio > 3 ? 4 : p.prio] += m;
-            });
-            if(daySum > max) max = daySum;
-            weekData.push({ day: days[d.getDay()], val: daySum });
-        }
-        weekData.forEach(d => {
-            const h = (d.val/max)*100;
-            cont.innerHTML += `<div class="chart-col"><div class="chart-bar" style="height:${h}%; background:${d.val>480?'#4caf50':'#444'}"></div><span class="chart-day">${d.day}</span></div>`;
-        });
-        const dCont = document.getElementById('prio-breakdown'); dCont.innerHTML = '';
-        const totalW = Object.values(dist).reduce((a,b)=>a+b,0);
-        const conf = [{id:1,l:'Tung',g:'var(--p1-grad)'},{id:2,l:'Balans',g:'var(--p2-grad)'},{id:3,l:'Grund',g:'var(--p3-grad)'},{id:4,l:'Övrigt',g:'var(--p46-grad)'}];
-        conf.forEach(c => {
-            const val = dist[c.id], pct = totalW>0 ? Math.round((val/totalW)*100) : 0;
-            dCont.innerHTML += `<div class="dist-bar"><div class="dist-label">${c.l}</div><div class="dist-track"><div class="dist-fill" style="width:${pct}%; background:${c.g}">${pct>10?formatTime(val):''}</div></div><div style="font-size:0.75rem; width:35px;">${pct}%</div></div>`;
-        });
-    }
-
-    function confirmReset() {
-        if(confirm("⚠️ VARNING: Nollställ allt idag?")) {
-            const d = getTodayStr(); if(history[d]) delete history[d];
-            sessions = {}; undoStack = []; saveState(); render();
-            document.getElementById('modal-settings').style.display='none';
-            showToast("Dagen nollställd", false);
-        }
-    }
-
-    function triggerConfetti() {
-        const c = document.getElementById('confetti'); const ctx = c.getContext('2d');
-        c.width = window.innerWidth; c.height = window.innerHeight;
-        let p = []; for(let i=0; i<100; i++) p.push({x:c.width/2,y:c.height/2,vx:(Math.random()-0.5)*20,vy:(Math.random()-0.5)*20,color:`hsl(${Math.random()*360},100%,50%)`,life:100});
-        function step() { ctx.clearRect(0,0,c.width,c.height); p.forEach((k,i)=>{k.x+=k.vx;k.y+=k.vy;k.vy+=0.5;k.life--;ctx.fillStyle=k.color;ctx.fillRect(k.x,k.y,5,5);if(k.life<0)p.splice(i,1)}); if(p.length) requestAnimationFrame(step); }
-        step();
-    }
-
-    function exportData() {
-        const a = document.createElement('a');
-        a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({history, sessions, undoStack, periodProgress, lastDone}));
-        a.download = "khalifa_backup.json"; a.click();
-    }
-    function importData(inp) {
-        const r = new FileReader();
-        r.onload = e => { const d = JSON.parse(e.target.result); if(d.history) history=d.history; if(d.sessions) sessions=d.sessions; if(d.periodProgress) periodProgress=d.periodProgress; if(d.lastDone) lastDone=d.lastDone; recalcPeriodProgress(); saveState(); alert("Klart!"); render(); };
-        r.readAsText(inp.files[0]);
-    }
-    
-    function updateGoal(v) { workGoal=parseInt(v); document.getElementById('goal-display').innerText=formatTime(workGoal); saveState(); render(); }
-    function openSettings() { document.getElementById('modal-settings').style.display='flex'; document.getElementById('goal-slider').value=workGoal; document.getElementById('goal-display').innerText=formatTime(workGoal); }
-    function showToast(msg, allowUndo) { 
-        const t = document.getElementById('toast'); t.querySelector('.toast-msg').innerHTML=msg; 
-        document.getElementById('toast-undo-btn').style.display = allowUndo ? 'block' : 'none';
-        t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),4000); 
-    }
-
-    // Appen kan ligga öppen i bakgrunden i flera dagar
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) return;
-        checkPeriodResets();
-        cachedStreaks = {};
-        render();
+function todayView() {
+    const list = active().filter(p => !focusId || p.id === focusId);
+    let html = topBar(dateTitle()) + `
+        <div class="day-total"><strong class="num" id="total"></strong><span class="muted">av ${fmt(goal)}</span></div>
+        <div class="day-bar" id="day-bar" aria-hidden="true"></div>
+        <div class="day-info"><span id="reached"></span><span id="left"></span></div>
+        ${focusCard()}`;
+    if (focusId) html += `<p style="text-align:center;margin:-14px 0 16px"><button class="link" data-act="unfocus">Visa alla projekt igen</button></p>`;
+    ZONES.forEach((name, z) => {
+        const items = list.filter(p => zone(p) === z).map(p => ({ p, done: progress(p) >= p.target }));
+        if (!items.length) return;
+        items.sort((a, b) => a.done - b.done);
+        const count = `${items.filter(x => x.done).length} av ${items.length} klara`;
+        const rows = `<div class="list">${items.map(x => taskRow(x.p, x.done)).join('')}</div>`;
+        if (z === 4 && !focusId) {
+            html += `<section class="group z4"><button class="group-head" data-act="later" aria-expanded="${showLater}"><h2>${name}</h2>
+                <span class="muted row" style="align-items:center">${count}${icon(showLater ? 'up' : 'down')}</span></button>${showLater ? rows : ''}</section>`;
+        } else html += `<section class="group z${z}"><div class="group-head"><h2>${name}</h2><span class="muted">${count}</span></div>${rows}</section>`;
     });
+    return html;
+}
+function focusCard() {
+    const ids = Object.keys(sessions);
+    const id = ids.find(x => sessions[x].state === 'running') || ids[0];
+    if (id) {
+        const p = project(id), run = sessions[id].state === 'running';
+        return `<section class="focus live"><p class="kicker">${run ? 'Du jobbar med' : 'Pausad'}</p><h2>${esc(p.icon)} ${esc(p.title)}</h2>
+            <div class="clock num" data-clock="${esc(id)}"></div>
+            <div class="row"><button class="btn" data-act="toggle" data-id="${esc(id)}">${icon(run ? 'pause' : 'play', !run)}${run ? 'Pausa' : 'Fortsätt'}</button>
+            <button class="btn primary" data-act="stop" data-id="${esc(id)}">${icon('check')}Klar</button></div></section>`;
+    }
+    const options = active().filter(p => (!focusId || p.id === focusId) && !enoughToday(p)).sort((a, b) => a.prio - b.prio);
+    if (!options.length) return `<section class="focus"><h2>Allt för idag är gjort</h2><p class="muted">Vila, eller välj fritt i listan.</p></section>`;
+    const p = options[skip % options.length];
+    return `<section class="focus"><p class="kicker">Börja här, bara 15 minuter</p><h2>${esc(p.icon)} ${esc(p.title)}</h2>
+        <div class="row"><button class="btn primary" data-act="toggle" data-id="${esc(p.id)}">${icon('play', true)}Starta</button>
+        ${options.length > 1 ? '<button class="btn" data-act="skip">Något annat</button>' : ''}</div></section>`;
+}
+function taskRow(p, done) {
+    const cur = progress(p), s = sessions[p.id], run = s && s.state === 'running', n = p.period === 'day' ? streak(p) : 0;
+    const extra = n > 1 ? ` · ${n} dagar i rad` : p.period !== 'day' ? ` ${PERIODS[p.period]}` : '';
+    return `<div class="task z${zone(p)}${s ? ' running' : ''}${done ? ' finished' : ''}">
+        <button class="task-open" data-act="open" data-id="${esc(p.id)}"><span class="emoji" aria-hidden="true">${esc(p.icon)}</span>
+            <span><span class="name">${esc(p.title)}</span><br><span class="meta num">${fmt(cur)} av ${fmt(p.target)}${extra}</span>
+            <span class="track" style="display:block"><span style="width:${Math.min(100, cur / p.target * 100)}%"></span></span></span></button>
+        <button class="icon-btn play" data-act="toggle" data-id="${esc(p.id)}" aria-label="${run ? 'Pausa' : 'Starta'} ${esc(p.title)}">${run ? icon('pause') : done && !s ? icon('check') : icon('play', true)}</button></div>`;
+}
+function statsView() {
+    const t = today(), days = [];
+    for (let i = range - 1; i >= 0; i--) { const d = shift(t, -i), z = dayByZone(d); days.push({ d, z, total: sum(z) }); }
+    const total = sum(days.map(d => d.total)), used = days.filter(d => d.total).length;
+    const max = Math.max(60, ...days.map(d => d.total));
+    const label = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('sv-SE', o);
+    let html = topBar(dateTitle()) + `<h2 class="page-title">Statistik</h2>
+        <div class="seg">${[7, 30].map(n => `<button data-act="range" data-n="${n}" aria-pressed="${range === n}">${n} dagar</button>`).join('')}</div>`;
+    if (!total) return html + '<div class="empty">Ingen tid loggad under perioden. Starta ett projekt så fylls det här på.</div>';
+    const sel = days.find(d => d.d === pick);
+    const zones = STACK.filter(z => days.some(d => d.z[z]));
+    html += `<div class="facts"><div><strong class="num">${total >= 6000 ? Math.round(total / 60) + ' h' : fmt(total)}</strong><span>totalt</span></div>
+        <div><strong class="num">${fmt(Math.round(total / used))}</strong><span>per aktiv dag</span></div>
+        <div><strong class="num">${used} av ${range}</strong><span>aktiva dagar</span></div></div>
+        <section class="panel"><p class="readout num">${sel ? `<strong>${esc(label(sel.d, { weekday: 'short', day: 'numeric', month: 'short' }))}: ${fmt(sel.total)}</strong>` : '<span class="muted">Tryck på en stapel för detaljer</span>'}</p>
+        <div class="chart${sel ? ' has-pick' : ''}">${days.map(d => `<button class="bar" data-act="pick" data-d="${d.d}" aria-pressed="${d.d === pick}" aria-label="${esc(label(d.d, { day: 'numeric', month: 'long' }))}: ${fmt(d.total)}">
+            <span class="stack" style="height:${d.total / max * 100}%">${STACK.filter(z => d.z[z]).map(z => `<span class="z${z}" style="flex:${d.z[z]}"></span>`).join('')}</span></button>`).join('')}</div>
+        <div class="axis" aria-hidden="true">${days.map((d, i) => `<span>${range === 7 ? esc(label(d.d, { weekday: 'short' })) : (range - 1 - i) % 7 === 0 ? Number(d.d.slice(8)) : ''}</span>`).join('')}</div>
+        <div class="legend">${zones.map(z => `<span class="z${z}">${ZONES[z]}${sel ? ` ${fmt(sel.z[z])}` : ''}</span>`).join('')}</div></section>`;
+    const from = days[0].d, by = {};
+    Object.keys(history).filter(d => d >= from && d <= t).forEach(d => Object.keys(history[d]).forEach(id => { by[id] = (by[id] || 0) + history[d][id]; }));
+    Object.keys(sessions).forEach(id => { if (pending(id)) by[id] = (by[id] || 0) + pending(id); });
+    const rank = Object.keys(by).map(id => ({ p: project(id) || { title: 'Borttaget projekt', icon: '•', prio: 4 }, m: by[id] })).sort((a, b) => b.m - a.m);
+    return html + `<h3 class="section-title">Dit gick tiden</h3><div style="margin-bottom:24px">${rank.map(r => `<div class="rank z${zone(r.p)}" style="display:block"><div><span>${esc(r.p.icon)} ${esc(r.p.title)}</span><span class="num muted">${fmt(r.m)}</span></div>
+        <div class="track" style="display:block"><span style="width:${r.m / rank[0].m * 100}%"></span></div></div>`).join('')}</div>`;
+}
+function projectsView() {
+    const hidden = projects.filter(p => p.archived);
+    const row = p => `<div class="task z${zone(p)}"><button class="task-open" data-act="edit" data-id="${esc(p.id)}"><span class="emoji" aria-hidden="true">${esc(p.icon)}</span>
+        <span><span class="name">${esc(p.title)}</span><br><span class="meta">${fmt(p.target)} ${PERIODS[p.period]}</span></span></button></div>`;
+    return topBar(dateTitle()) + `<h2 class="page-title">Projekt</h2>
+        <button class="btn primary" style="width:100%;margin-bottom:26px" data-act="edit" data-id="">${icon('plus')}Nytt projekt</button>` +
+        ZONES.map((name, z) => { const l = active().filter(p => zone(p) === z); return l.length ? `<section class="group z${z}"><div class="group-head"><h2>${name}</h2></div><div class="list">${l.map(row).join('')}</div></section>` : ''; }).join('') +
+        (hidden.length ? `<section class="group"><div class="group-head"><h3 class="section-title">Vilande</h3></div><div class="list">${hidden.map(row).join('')}</div></section>` : '');
+}
+function tick() {
+    if (renderedDay !== today() || (view === 'today' && renderedPending !== pendingTotal())) return render();
+    document.querySelectorAll('[data-clock]').forEach(el => { if (sessions[el.dataset.clock]) el.textContent = fmtClock(sessionMs(el.dataset.clock)); });
+    if (view !== 'today') return;
+    const z = dayByZone(today()), total = sum(z), base = Math.max(goal, total), now = new Date();
+    $('total').textContent = fmt(total);
+    $('reached').textContent = total >= goal ? 'Dagens mål nått' : `${Math.floor(total / goal * 100)} % av dagens mål`;
+    $('left').textContent = `${fmt(1440 - now.getHours() * 60 - now.getMinutes())} till midnatt`;
+    const bar = STACK.filter(i => z[i]).map(i => `<span class="z${i}" style="width:${z[i] / base * 100}%"></span>`).join('');
+    if ($('day-bar').dataset.v !== bar) { $('day-bar').innerHTML = bar; $('day-bar').dataset.v = bar; }
+}
 
-    // INIT
-    checkPeriodResets();
+// --- PANELER ---
+let sheetRefresh = null;
+function openSheet(title, body, refresh) {
+    sheetRefresh = refresh || null;
+    $('sheet-body').innerHTML = `<div class="sheet-head"><h2>${title}</h2><button class="icon-btn" data-act="close" aria-label="Stäng">${icon('close')}</button></div>${body}`;
+    if (!$('sheet').open) $('sheet').showModal();
+}
+const closeSheet = () => { sheetRefresh = null; if ($('sheet').open) $('sheet').close(); };
+function projectSheet(id) {
+    const p = project(id), day = shift(today(), -logDay), run = sessions[id] && sessions[id].state === 'running';
+    openSheet(`${esc(p.icon)} ${esc(p.title)}`, `<p class="muted num">${fmt(progress(p))} av ${fmt(p.target)} ${PERIODS[p.period]}. ${lastDone(p)}.</p>
+        <div class="stackv"><button class="btn primary" data-act="toggle" data-id="${esc(id)}" data-close="1">${icon(run ? 'pause' : 'play', !run)}${run ? 'Pausa' : sessions[id] ? 'Fortsätt' : 'Starta'}</button></div>
+        <hr><h3 class="section-title">Logga i efterhand</h3>
+        <div class="seg" style="margin-top:10px">${['Idag', 'Igår'].map((t, i) => `<button data-act="logday" data-id="${esc(id)}" data-n="${i}" aria-pressed="${logDay === i}">${t}</button>`).join('')}</div>
+        <p class="note num">Loggat: ${fmt(logged(id, day))}</p>
+        <div class="quick">${[5, 15, 30, 60].map(m => `<button class="btn" data-act="log" data-id="${esc(id)}" data-n="${m}">+${m}</button>`).join('')}</div>
+        <div class="row"><button class="btn" data-act="log" data-id="${esc(id)}" data-n="-5" ${logged(id, day) ? '' : 'disabled style="opacity:.4"'}>−5</button><button class="btn" data-act="log" data-id="${esc(id)}" data-n="-15" ${logged(id, day) ? '' : 'disabled style="opacity:.4"'}>−15</button></div>
+        <hr><div class="stackv"><button class="btn" data-act="focus" data-id="${esc(id)}">Visa bara det här projektet</button>
+        <button class="btn" data-act="edit" data-id="${esc(id)}">Ändra projektet</button></div>`, () => projectSheet(id));
+}
+function editSheet(id) {
+    const p = project(id) || { id: '', title: '', icon: '⭐', prio: 2, target: 30, period: 'day' };
+    const opt = (v, t, s) => `<option value="${v}"${s ? ' selected' : ''}>${t}</option>`;
+    openSheet(id ? 'Ändra projekt' : 'Nytt projekt', `<form id="edit" data-id="${esc(id)}">
+        <div class="pair icon"><label class="field"><span>Emoji</span><input name="icon" value="${esc(p.icon)}" maxlength="16" required></label>
+        <label class="field"><span>Namn</span><input name="title" value="${esc(p.title)}" maxlength="40" required autocomplete="off"></label></div>
+        <label class="field"><span>Var hör det hemma?</span><select name="zone">${ZONES.map((n, i) => opt(i, n, zone(p) === i)).join('')}</select></label>
+        <div class="pair"><label class="field"><span>Mål i minuter</span><input name="target" type="number" inputmode="numeric" min="5" max="20000" value="${p.target}" required></label>
+        <label class="field"><span>Hur ofta?</span><select name="period">${Object.keys(PERIODS).map(k => opt(k, PERIODS[k], p.period === k)).join('')}</select></label></div>
+        <div class="stackv"><button class="btn primary">Spara</button>
+        ${id ? `<button type="button" class="btn" data-act="archive" data-id="${esc(id)}">${p.archived ? 'Aktivera igen' : 'Låt projektet vila'}</button>` : ''}</div>
+        ${id && !p.archived ? '<p class="note">Ett vilande projekt försvinner från Idag, men tiden finns kvar i statistiken.</p>' : ''}</form>`);
+}
+function settingsSheet() {
+    const last = localStorage.getItem(KEY + 'backup'), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    openSheet('Inställningar', `<label class="field"><span>Dagens mål: <strong style="color:var(--text)" id="goal-label">${fmt(goal)}</strong></span>
+        <input type="range" id="goal" min="30" max="1020" step="30" value="${goal}"></label>
+        <hr><h3 class="section-title">Säkerhetskopia</h3>
+        <p class="note">Din data finns bara på den här enheten. ${last ? `Senast exporterad ${esc(last)}.` : 'Du har inte exporterat den än.'}</p>
+        <div class="stackv"><button class="btn primary" data-act="export">Exportera data</button><button class="btn" data-act="import">Importera data</button></div>
+        <hr><div class="stackv" style="margin-top:0"><button class="btn danger" data-act="reset">Nollställ dagens tid</button></div>
+        ${standalone ? '' : '<p class="note">Använd den som app: öppna dela-menyn i Safari och välj Lägg till på hemskärmen. Exportera först om du redan har loggat tid här, och importera sedan i appen.</p>'}
+        <p class="note">Commander ${VERSION}</p>`);
+}
+function longSheet(id) {
+    const p = project(id), m = pending(id);
+    openSheet('Glömde du stoppa?', `<p class="muted">Timern för ${esc(p.title)} har gått i ${fmt(m)}. Hur mycket vill du spara?</p>
+        <form id="long" data-id="${esc(id)}"><label class="field"><span>Minuter</span><input name="m" type="number" inputmode="numeric" min="0" max="${m}" value="${m}" required></label>
+        <div class="stackv"><button class="btn primary">Spara</button></div></form>`);
+}
+
+// --- HÄNDELSER ---
+let toastTimer;
+function toast(msg, undo) {
+    $('toast-msg').textContent = msg; $('toast-undo').hidden = !undo; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+function change(fn, msg) { // Allt som ändrar data går att ångra
+    const before = snapshot();
+    fn();
+    if (!save()) return render();
+    undoState = before;
     render();
+    if (msg) toast(msg, true);
+}
+function addTime(id, mins, day) {
+    if (!history[day]) history[day] = {};
+    const m = Math.max(0, logged(id, day) + mins);
+    if (m) history[day][id] = m; else delete history[day][id];
+}
+function pause(s) { if (s.state === 'running') { s.accumulated += Math.max(0, Date.now() - s.startTime); s.state = 'paused'; s.startTime = null; } }
+function toggle(id) {
+    const s = sessions[id];
+    if (s && s.state === 'running') pause(s);
+    else {
+        Object.keys(sessions).forEach(x => { // En sak i taget: spara det som pågick
+            if (x === id) return;
+            if (pending(x)) addTime(x, pending(x), today());
+            delete sessions[x];
+        });
+        sessions[id] = { accumulated: s ? s.accumulated : 0, state: 'running', startTime: Date.now() };
+    }
+}
+function finish(id, mins) {
+    const p = project(id), before = progress(p) - pending(id);
+    const hit = before < p.target && before + mins >= p.target;
+    change(() => { if (mins) addTime(id, mins, today()); delete sessions[id]; },
+        !mins ? 'Under en minut, inget sparades' : hit ? `Mål nått: ${p.title}` : `${fmt(mins)} sparat`);
+}
+async function exportData() {
+    const stamp = today(), text = JSON.stringify({ app: 'commander', version: VERSION, exported: stamp, goal, projects, history, sessions }, null, 1);
+    const file = new File([text], `commander-${stamp}.json`, { type: 'application/json' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+        else {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+            document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+        localStorage.setItem(KEY + 'backup', stamp);
+        closeSheet(); toast('Säkerhetskopian är skapad');
+    } catch (e) { if (e.name !== 'AbortError') { closeSheet(); toast('Exporten misslyckades. Försök igen.'); } }
+}
+async function importData(file) {
+    let d;
+    try { d = JSON.parse(await file.text()); } catch (e) { d = null; }
+    closeSheet();
+    if (!isObj(d) || !isObj(d.history)) return toast('Filen är inte en säkerhetskopia från Commander');
+    const h = cleanHistory(d.history);
+    if (!confirm(`Ersätta datan på den här enheten med kopian? Den innehåller ${Object.keys(h).length} dagar.`)) return;
+    change(() => {
+        projects = cleanProjects(d.projects) || projects; history = h;
+        if (d.goal) goal = cleanGoal(d.goal);
+        sessions = cleanSessions(d.sessions);
+    }, 'Datan är importerad');
+}
+const actions = {
+    view: d => { view = d.v; pick = null; render(); scrollTo(0, 0); },
+    settings: settingsSheet, close: closeSheet,
+    open: d => { logDay = 0; projectSheet(d.id); },
+    toggle: d => { if (d.close) closeSheet(); toggle(d.id); save(); undoState = null; $('toast').hidden = true; render(); if (view === 'today' && sessions[d.id].state === 'running') scrollTo({ top: 0, behavior: 'smooth' }); },
+    stop: d => pending(d.id) >= LONG_TIMER ? longSheet(d.id) : finish(d.id, pending(d.id)),
+    skip: () => { skip++; render(); },
+    later: () => { showLater = !showLater; render(); },
+    focus: d => { focusId = d.id; view = 'today'; closeSheet(); render(); scrollTo(0, 0); },
+    unfocus: () => { focusId = null; render(); },
+    range: d => { range = Number(d.n); pick = null; render(); },
+    pick: d => { pick = pick === d.d ? null : d.d; render(); },
+    logday: d => { logDay = Number(d.n); projectSheet(d.id); },
+    log: d => { change(() => addTime(d.id, Number(d.n), shift(today(), -logDay))); projectSheet(d.id); },
+    edit: d => editSheet(d.id),
+    archive: d => { const p = project(d.id); closeSheet(); change(() => {
+        if (pending(p.id)) addTime(p.id, pending(p.id), today());
+        delete sessions[p.id]; p.archived = !p.archived;
+    }, p.archived ? 'Projektet är aktivt igen' : 'Projektet vilar'); },
+    reset: () => { closeSheet(); change(() => { delete history[today()]; sessions = {}; }, 'Dagens tid är nollställd'); },
+    undo: () => { if (!undoState) return; const s = JSON.parse(undoState); ({ projects, history, sessions, goal } = s); undoState = null; save(); render(); $('toast').hidden = true; },
+    export: exportData, import: () => $('file').click()
+};
+document.addEventListener('click', e => {
+    if (e.target === $('sheet')) return closeSheet();
+    const b = e.target.closest('[data-act]');
+    if (b) actions[b.dataset.act](b.dataset);
+});
+document.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, id = f.dataset.id, v = new FormData(f);
+    closeSheet();
+    if (f.id === 'long') return finish(id, Math.min(pending(id), Math.max(0, Math.round(Number(v.get('m'))) || 0)));
+    const old = project(id), z = Number(v.get('zone'));
+    const data = { id: id || 'p' + Date.now().toString(36), title: v.get('title').trim() || 'Projekt', icon: v.get('icon').trim(), target: v.get('target'), period: v.get('period'),
+        prio: old && zone(old) === z ? old.prio : z, archived: !!old && old.archived };
+    const p = cleanProjects([data])[0];
+    change(() => { if (old) projects[projects.indexOf(old)] = p; else projects.push(p); }, old ? 'Projektet är ändrat' : 'Projektet är tillagt');
+});
+document.addEventListener('input', e => { if (e.target.id === 'goal') { goal = cleanGoal(e.target.value); $('goal-label').textContent = fmt(goal); save(); render(); } });
+$('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importData(f); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+addEventListener('storage', () => { load(); undoState = null; render(); });
+
+// --- START ---
+load();
+render();
+setInterval(tick, 1000);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
